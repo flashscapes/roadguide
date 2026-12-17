@@ -135,16 +135,6 @@ export default async function handler(req, res) {
       searchNearby("POPULARITY")
     ]);
 
-    if (req.query.debug === '1') {
-      const peek = (r) => ({
-        status: r.response.status,
-        error: r.data.error ? String(r.data.error.message || '').split(apiKey).join('***').slice(0, 400) : null,
-        count: (r.data.places || []).length,
-        sample: (r.data.places || []).slice(0, 3).map((p) => ({ name: p.displayName?.text, rating: p.rating ?? null, photos: (p.photos || []).length, status: p.businessStatus, types: p.types }))
-      });
-      return res.status(200).json({ distance: peek(distanceResult), popularity: peek(popularityResult) });
-    }
-
     // If BOTH requests failed, surface an error. If only one failed
     // (rare), fall back to whichever one succeeded.
     if (!distanceResult.response.ok && !popularityResult.response.ok) {

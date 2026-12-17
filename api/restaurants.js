@@ -88,17 +88,6 @@ export default async function handler(req, res) {
     });
   }
 
-  if (req.query.debug === '2') {
-    const id = 'ChIJ-ZV7ZVpihYAR0a1xPUBdHy0';
-    const r = await fetch('https://places.googleapis.com/v1/places/' + id, { headers: { 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': 'id,displayName,photos' } });
-    const d = await r.json();
-    const out = { detailsStatus: r.status, keys: Object.keys(d), error: d.error ? String(d.error.message).split(apiKey).join('***') : null, photos: (d.photos || []).length };
-    const t = await fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': 'places.id,places.photos' }, body: JSON.stringify({ textQuery: 'Postino Lafayette CA', maxResultCount: 1 }) });
-    const td = await t.json();
-    out.textStatus = t.status; out.textKeys = (td.places || []).map((p) => Object.keys(p));
-    return res.status(200).json(out);
-  }
-
   // The tiered ranking below needs real candidates out to ~20 miles
   // to work — a small radius would starve the later tiers. This
   // floor applies regardless of what's requested, since this

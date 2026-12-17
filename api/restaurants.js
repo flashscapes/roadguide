@@ -263,13 +263,6 @@ export default async function handler(req, res) {
         // no other information either (no hours, no reliable data).
         return place.rating != null;
       })
-      .filter((place) => {
-        // Also require an actual photo. A sparse listing (no hours,
-        // no photo) reads as "broken" in the app even if it happens
-        // to have a rating — requiring both gives a much stronger
-        // floor on what actually gets shown.
-        return Array.isArray(place.photos) && place.photos.length > 0;
-      })
       .filter((place) => place.location?.latitude != null && place.location?.longitude != null)
       .map((place) => {
         const rating = Number(place.rating || 0);

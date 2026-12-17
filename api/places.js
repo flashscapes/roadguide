@@ -162,7 +162,6 @@ export default async function handler(req, res) {
         return !types.some((t) => EXCLUDED_TYPES.has(t));
       })
       .filter((place) => place.rating != null)
-      .filter((place) => Array.isArray(place.photos) && place.photos.length > 0)
       .filter((place) => place.location?.latitude != null && place.location?.longitude != null)
       .map((place) => {
         const rating = Number(place.rating || 0);

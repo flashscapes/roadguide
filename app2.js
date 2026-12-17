@@ -18,11 +18,7 @@ function aiSpeak(text, onEnd) {
  
   _ttsAudio = new Audio();
  
-  fetch(VERCEL_URL + '/api/speak', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: text })
-  })
+  fetch(VERCEL_URL + '/api/speak?text=' + encodeURIComponent(text))
   .then(function(r) {
     if (!r.ok) throw new Error('TTS failed');
     return r.blob();
@@ -138,8 +134,10 @@ function callAI(userText, isOpening) {
     })
   })
   .then(function(r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
+    return r.json().catch(function(){ return {}; }).then(function(d) {
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      return d;
+    });
   })
   .then(function(data) {
     var text = data.text || 'Sorry, I could not get a response.';
@@ -165,7 +163,8 @@ function callAI(userText, isOpening) {
     if (msgs.contains(loadDiv)) msgs.removeChild(loadDiv);
     var errDiv = document.createElement('div');
     errDiv.className   = 'ai-msg ai';
-    errDiv.textContent = 'Could not reach AI — please try again.';
+    errDiv.textContent = 'AI error: ' + e.message;
+    aiHistory.pop();
     msgs.appendChild(errDiv);
     label.textContent = 'ASK AI';
     if (inp) inp.disabled = false;
@@ -247,6 +246,42 @@ function toggleMic() {
   }
 }
  
+// ─────────────────────────────────────────────────────────
+// BUILD CHAT PANEL + POINT THE ASK AI BUTTON AT IT
+// (replaces the old openGemini() in app1.js that opened ChatGPT)
+// ─────────────────────────────────────────────────────────
+function openGemini() { openAI(); }
+
+(function buildAIPanel() {
+  if (document.getElementById('aiPanel')) return;
+  var style = document.createElement('style');
+  style.textContent =
+    '#aiPanel{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;background:#080c14;' +
+      'padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px));}' +
+    '#aiPanel.open{display:flex;}' +
+    '#aiHead{display:flex;align-items:center;gap:10px;padding-bottom:10px;}' +
+    '#aiPanelName{flex:1;color:#e8c97a;font-family:"Bebas Neue",sans-serif;font-size:20px;letter-spacing:2px;}' +
+    '#aiClose{width:40px;height:40px;border-radius:50%;border:1px solid rgba(201,168,76,.4);background:none;color:#e8c97a;font-size:16px;}' +
+    '#aiMessages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;}' +
+    '.ai-msg{max-width:88%;padding:11px 14px;border-radius:16px;font-family:"DM Sans",sans-serif;font-size:16px;line-height:1.45;color:#f4ecdc;overflow-wrap:anywhere;}' +
+    '.ai-msg.ai{align-self:flex-start;background:rgba(201,168,76,.12);}' +
+    '.ai-msg.user{align-self:flex-end;background:rgba(255,255,255,.1);}' +
+    '#aiInputWrap{display:flex;gap:8px;align-items:center;padding-top:10px;}' +
+    '#aiInput{flex:1;min-width:0;height:48px;border-radius:24px;border:1.5px solid rgba(201,168,76,.4);background:rgba(255,255,255,.05);color:#f4ecdc;padding:0 16px;font-size:16px;outline:none;}' +
+    '#aiSend{width:48px;height:48px;border-radius:50%;border:none;background:#c9a84c;color:#1a1408;font-size:20px;}';
+  document.head.appendChild(style);
+  var p = document.createElement('div');
+  p.id = 'aiPanel';
+  p.innerHTML =
+    '<div id="aiHead"><div id="aiPanelName"></div><button id="aiClose" aria-label="Close">✕</button></div>' +
+    '<div id="aiMessages"></div><span id="askAiLabel" hidden></span>' +
+    '<div id="aiInputWrap"><input id="aiInput" placeholder="Ask about this place…"><button id="aiSend" aria-label="Send">↑</button></div>';
+  document.body.appendChild(p);
+  document.getElementById('aiClose').onclick = closeAI;
+  document.getElementById('aiSend').onclick = sendAI;
+  document.getElementById('aiInput').onkeydown = function(e) { if (e.key === 'Enter') sendAI(); };
+})();
+
 // ─────────────────────────────────────────────────────────
 // INJECT MIC BUTTON + STYLES
 // ─────────────────────────────────────────────────────────

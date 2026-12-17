@@ -1,3 +1,5 @@
+import { parseSiteRef, fetchSitePhoto } from "./_sitephoto.js";
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', 'https://flashscapes.github.io');
 
@@ -23,6 +25,22 @@ export default async function handler(req, res) {
     return res.status(400).json({
       error: "A photo reference (ref) is required."
     });
+  }
+
+  // "site:" refs are a signed business-website URL (see _sitephoto.js).
+  if (String(ref).startsWith("site:")) {
+    const siteUrl = parseSiteRef(ref);
+    if (!siteUrl) return res.status(400).json({ error: "Invalid photo reference." });
+    let photo = null;
+    try { photo = await fetchSitePhoto(siteUrl); } catch (e) { console.error("Site photo:", siteUrl, e.message); }
+    if (!photo) {
+      res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=3600");
+      return res.status(404).json({ error: "No photo found on website." });
+    }
+    res.setHeader("Content-Type", photo.type);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
+    return res.status(200).send(photo.body);
   }
 
   // Keep requested width within a sane range — this is a small

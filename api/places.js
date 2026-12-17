@@ -1,3 +1,5 @@
+import { siteRef } from "./_sitephoto.js";
+
 // Standard great-circle distance in miles.
 function haversineMiles(lat1, lon1, lat2, lon2) {
   const R = 3958.8;
@@ -238,7 +240,7 @@ export default async function handler(req, res) {
         const photoRef =
           Array.isArray(place.photos) && place.photos.length && place.photos[0].name
             ? place.photos[0].name
-            : null;
+            : siteRef(place.websiteUri);
 
         return {
           id: place.id,

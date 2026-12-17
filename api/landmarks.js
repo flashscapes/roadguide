@@ -274,7 +274,6 @@ export default async function handler(req, res) {
         // that merely has more reviews.
         const rating = Number(place.rating || 0);
         const reviewCount = Number(place.userRatingCount || 0);
-        const hasPhoto = Array.isArray(place.photos) && place.photos.length > 0;
         // Museums/Quirky/Scenic/Artsy deliberately use a much lower
         // review-count bar than the rest of the app — a small,
         // distinctive museum or roadside oddity with only 12 reviews
@@ -285,9 +284,9 @@ export default async function handler(req, res) {
         // review count is no longer doing much filtering work here.
         const RELAXED_FLOOR_CATEGORIES = new Set(["museum", "coolstuff", "nature", "artsy"]);
         if (RELAXED_FLOOR_CATEGORIES.has(category)) {
-          return place.rating != null && rating >= 4.0 && reviewCount >= 10 && hasPhoto;
+          return place.rating != null && rating >= 4.0 && reviewCount >= 10;
         }
-        return place.rating != null && rating >= 3.8 && reviewCount >= 50 && hasPhoto;
+        return place.rating != null && rating >= 3.8 && reviewCount >= 50;
       })
       .map((place) => {
         const rating = Number(place.rating || 0);

@@ -98,7 +98,6 @@ export default async function handler(req, res) {
         return !types.some((t) => EXCLUDED_TYPES.has(t));
       })
       .filter((place) => {
-        const hasPhoto = Array.isArray(place.photos) && place.photos.length > 0;
 
         if (mode === "general") {
           // Lighter bar — matches the relaxed floor used for
@@ -107,7 +106,7 @@ export default async function handler(req, res) {
           // either.
           const rating = Number(place.rating || 0);
           const reviewCount = Number(place.userRatingCount || 0);
-          return place.rating != null && rating >= 4.0 && reviewCount >= 10 && hasPhoto;
+          return place.rating != null && rating >= 4.0 && reviewCount >= 10;
         }
 
         // STRICT bar (default), deliberately much tighter: a real
@@ -122,7 +121,7 @@ export default async function handler(req, res) {
         const hasRealHours = Array.isArray(place.regularOpeningHours?.weekdayDescriptions)
           && place.regularOpeningHours.weekdayDescriptions.length > 0;
         const isActiveNow = place.currentOpeningHours?.openNow === true;
-        return place.rating != null && hasPhoto && hasWebsite && hasRealHours && isActiveNow;
+        return place.rating != null && hasWebsite && hasRealHours && isActiveNow;
       })
       .map((place) => {
         const photoRef = Array.isArray(place.photos) && place.photos.length && place.photos[0].name
